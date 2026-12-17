@@ -1,0 +1,17 @@
+# Self-hosting: app + Postgres. Run: ADMIN_PASSWORD=... docker compose up -d
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: { POSTGRES_PASSWORD: finder, POSTGRES_DB: finder }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: [db]
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres:finder@db:5432/finder
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      COOKIE_SECURE: "false"   # set to true (or remove) once you put HTTPS in front
+volumes: { pgdata: {} }
